@@ -211,4 +211,29 @@ def main():
     w2 = chain.create_wallet()
 
     print("Адрес 1:", w1.address)
-    print("Адрес 2:", w2.ad
+    print("Адрес 2:", w2.address)
+
+    # выдадим первому кошельку монеты с "foundation"
+    foundation = "foundation"
+    chain.balances[foundation] -= 10_000
+    chain.balances[w1.address] = chain.balances.get(w1.address, 0.0) + 10_000
+
+    print("Баланс 1 до стейкинга:", chain.get_balance(w1.address))
+
+    # стейкинг
+    chain.stake(w1.address, 5_000)
+    print("Кошелёк 1 застейкал 5000 ZYX")
+
+    # создадим несколько транзакций и блоков
+    for i in range(3):
+        chain.add_transaction(w1.address, w2.address, amount=100 + i * 10, fee=0.1)
+        chain.forge_block()
+        print(f"Скузали блок {chain.last_block.index}, валидатор: {chain.last_block.validator}")
+
+    print("Баланс 1:", chain.get_balance(w1.address))
+    print("Баланс 2:", chain.get_balance(w2.address))
+    print("Всего монет в системе:", chain.total_supply)
+
+
+if __name__ == "__main__":
+    main()
